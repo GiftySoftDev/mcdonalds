@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mcdonalds",
+    "name": "McDonalds",
     "slug": "mcdonalds",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,20 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "McDonalds"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-font",
+      "expo-asset"
+    ],
+    "scheme": "mcdonalds",
+    "experiments": {
+      "typedRoutes": false
     }
   }
 }
