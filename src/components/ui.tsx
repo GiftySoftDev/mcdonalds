@@ -1,3 +1,4 @@
+import heart from "@iconify-icons/lucide/heart";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -10,16 +11,11 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, {
-  Defs,
-  Ellipse,
-  Path,
-  RadialGradient,
-  Stop,
-} from "react-native-svg";
+import Svg, { Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 import { useStore } from "../store";
 import { C, F, priceParts, shadow } from "../theme";
 import type { Product } from "../data";
+import { IconifyIcon } from "./IconifyIcon";
 
 export const Icon = ({
   d,
@@ -74,13 +70,7 @@ export const BagIcon = ({
 );
 
 /** Drink size icon. `size` is the height. */
-export const CupIcon = ({
-  size,
-  color = C.ink,
-}: {
-  size: number;
-  color?: string;
-}) => (
+export const CupIcon = ({ size, color = C.ink }: { size: number; color?: string }) => (
   <Svg width={(size * 20) / 24} height={size} viewBox="0 0 20 24" fill="none">
     <Path
       d="M16.608 8.5H17.5V9C16.923 11.831 16.5 14.714 16.5 17.604V18.5H15.589M16.608 8.5C16.848 6.992 17.128 5.49 17.448 3.994C17.482 3.832 17.5 3.666 17.5 3.5H2.5C2.5 3.666 2.518 3.832 2.552 3.994C2.872 5.49 3.152 6.992 3.392 8.5H16.608ZM15.589 18.5C15.5297 19.8205 15.5 21.1422 15.5 22.464V23.5H4.5V22.464C4.5 21.141 4.47 19.82 4.411 18.5M15.589 18.5H4.411M4.411 18.5H3.5V17.604C3.5 14.714 3.077 11.831 2.5 9V8.5H3.391M0.5 3.5V3L1.086 2.707C1.99142 2.25425 2.6799 1.46037 3 0.5H17C17.3201 1.46037 18.0086 2.25425 18.914 2.707L19.5 3V3.5H0.5Z"
@@ -90,13 +80,7 @@ export const CupIcon = ({
 );
 
 /** Burger size icon, drawn to match the cup icon's line weight */
-export const BurgerIcon = ({
-  size,
-  color = C.ink,
-}: {
-  size: number;
-  color?: string;
-}) => (
+export const BurgerIcon = ({ size, color = C.ink }: { size: number; color?: string }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path
       d="M4 11c0-4.2 3.6-7 8-7s8 2.8 8 7H4Z"
@@ -121,7 +105,7 @@ export const BurgerIcon = ({
 
 let shadowSeq = 0;
 
-/** Soft elliptical floor shadow, like the one under each product in the design */
+/** Soft elliptical floor shadow that sits under each product */
 export const GroundShadow = ({
   width,
   height,
@@ -131,9 +115,8 @@ export const GroundShadow = ({
   height: number;
   opacity?: number;
 }) => {
-  // Every shadow needs its own gradient id. They all used to share id="g", so while two screens
-  // were mounted at once (the "More" transition) one gradient was shared by both, and when the old
-  // screen was removed the new shadow lost its fill for a moment, which showed as a flicker.
+  // Gradient ids must be unique per instance: when two screens are mounted at once, a shared id
+  // makes the fill disappear as soon as the other instance unmounts.
   const [id] = useState(() => `ground-shadow-${++shadowSeq}`);
   return (
     <Svg
@@ -161,6 +144,7 @@ export const Header = ({
   center,
   title,
   fallback = "/menu",
+  extra,
 }: {
   back?: boolean;
   bag?: boolean;
@@ -169,6 +153,8 @@ export const Header = ({
   title?: string;
   /** Where the back button goes when there is no history, e.g. after a page reload */
   fallback?: string;
+  /** Extra control placed to the left of the bag, e.g. the heart on a product page */
+  extra?: ReactNode;
 }) => {
   const router = useRouter();
   const { top } = useSafeAreaInsets();
@@ -205,9 +191,7 @@ export const Header = ({
               accessibilityLabel="Go back"
               hitSlop={12}
               onPress={() =>
-                router.canGoBack()
-                  ? router.back()
-                  : router.replace(fallback as "/menu")
+                router.canGoBack() ? router.back() : router.replace(fallback as "/menu")
               }
             >
               <Icon d={P.back} size={26} />
@@ -218,12 +202,15 @@ export const Header = ({
       {center}
       <View
         style={{
-          width: 44,
+          minWidth: 44,
           height: 44,
-          alignItems: "flex-end",
-          justifyContent: "center",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "flex-end",
+          gap: 18,
         }}
       >
+        {extra}
         {bag && (
           <Pressable
             accessibilityRole="button"
@@ -259,6 +246,35 @@ export const Header = ({
   );
 };
 
+/** Heart that saves a product to the Saved screen */
+export const HeartButton = ({ id }: { id: string }) => {
+  const { saved, toggleSaved } = useStore();
+  const on = saved.includes(id);
+  const pop = useRef(new Animated.Value(1)).current;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={on ? "Remove from saved" : "Save for later"}
+      accessibilityState={{ selected: on }}
+      hitSlop={10}
+      onPress={() => {
+        toggleSaved(id);
+        pop.setValue(0.8);
+        Animated.timing(pop, {
+          toValue: 1,
+          duration: 260,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }).start();
+      }}
+    >
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <IconifyIcon icon={heart} size={25} stroke={1.5} fill={on ? C.yellow : undefined} />
+      </Animated.View>
+    </Pressable>
+  );
+};
+
 export const ProductTitle = ({ product }: { product: Product }) => {
   const { main, pence } = priceParts(product.price);
   return (
@@ -275,12 +291,7 @@ export const ProductTitle = ({ product }: { product: Product }) => {
         <Text
           numberOfLines={1}
           accessibilityRole="header"
-          style={{
-            fontFamily: F.b,
-            fontSize: 32,
-            lineHeight: 38,
-            color: C.ink,
-          }}
+          style={{ fontFamily: F.b, fontSize: 32, lineHeight: 38, color: C.ink }}
         >
           {product.title}
         </Text>
@@ -288,38 +299,24 @@ export const ProductTitle = ({ product }: { product: Product }) => {
           {product.subtitle}
         </Text>
       </View>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "baseline",
-          marginRight: 19,
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: F.b,
-            fontSize: 32,
-            lineHeight: 38,
-            color: C.ink,
-          }}
-        >
+      <View style={{ flexDirection: "row", alignItems: "baseline", marginRight: 19 }}>
+        <Text style={{ fontFamily: F.b, fontSize: 32, lineHeight: 38, color: C.ink }}>
           {main}
         </Text>
-        <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>
-          {pence}
-        </Text>
+        <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>{pence}</Text>
       </View>
     </View>
   );
 };
 
 const ADD_W = 55;
-const STEP_W = 88; // width of the "-" and quantity section that opens beside the "+"
+const STEP_W = 88; // width of the "-" and quantity controls that open beside the "+"
 
 /**
- * The round "+" button. Once the product is in the bag it opens leftwards into a pill:
- * "-" on the left, the quantity in the middle and "+" on the right. "-" at 1 takes it out again.
- * Pass `qty` (how many of this product are in the bag) and `onMinus` to get the pill.
+ * The round "+" button. Once the product is in the bag the white circle fades away and the
+ * controls sit plainly on the screen: "-" on the left, the quantity in the middle, "+" on the right.
+ * "-" at 1 takes the product out of the bag again.
+ * Pass `qty` (how many of this product are in the bag) and `onMinus` to get the controls.
  */
 export const AddButton = ({
   onPress,
@@ -335,107 +332,95 @@ export const AddButton = ({
   const open = qty > 0;
   const grow = useRef(new Animated.Value(open ? 1 : 0)).current;
   const lastQty = useRef(qty);
-  if (qty > 0) lastQty.current = qty; // keep showing the number while the pill closes
+  if (qty > 0) lastQty.current = qty; // keeps the number on screen while the controls close
 
   useEffect(() => {
     Animated.timing(grow, {
       toValue: open ? 1 : 0,
       duration: 260,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: false, // animates width
+      useNativeDriver: false, // width is animated
     }).start();
   }, [grow, open]);
 
-  const width = grow.interpolate({
-    inputRange: [0, 1],
-    outputRange: [ADD_W, ADD_W + STEP_W],
-  });
+  const width = grow.interpolate({ inputRange: [0, 1], outputRange: [ADD_W, ADD_W + STEP_W] });
+  const circle = grow.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: "clamp" });
   const press = ({ pressed }: { pressed: boolean }) => ({
     transform: [{ scale: pressed ? 0.92 : 1 }],
   });
 
   return (
-    <Animated.View
-      style={[
-        {
-          width,
+    <Animated.View style={[{ width, height: 55 }, style]}>
+      <Animated.View
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          width: ADD_W,
           height: 55,
           borderRadius: 28,
           backgroundColor: "#fff",
+          opacity: circle,
+          pointerEvents: "none",
           ...shadow,
-        },
-        style,
-      ]}
-    >
-      {/* the shadow sits on the outer view; clipping happens one level in so iOS keeps the shadow */}
-      <View style={{ flex: 1, borderRadius: 28, overflow: "hidden" }}>
-        <View
+        }}
+      />
+      <View
+        style={{
+          position: "absolute",
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: ADD_W + STEP_W,
+          flexDirection: "row",
+          alignItems: "center",
+        }}
+      >
+        <Animated.View
           style={{
-            position: "absolute",
-            top: 0,
-            right: 0,
-            bottom: 0,
-            width: ADD_W + STEP_W,
+            width: STEP_W,
+            height: 55,
             flexDirection: "row",
             alignItems: "center",
+            opacity: grow,
+            pointerEvents: open ? "auto" : "none",
           }}
         >
-          <Animated.View
-            style={{
-              width: STEP_W,
-              height: 55,
-              flexDirection: "row",
-              alignItems: "center",
-              opacity: grow,
-              pointerEvents: open ? "auto" : "none",
-            }}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Remove one from bag"
-              onPress={onMinus}
-              style={(s) => [
-                {
-                  width: 48,
-                  height: 55,
-                  alignItems: "center",
-                  justifyContent: "center",
-                },
-                press(s),
-              ]}
-            >
-              <Icon d={P.minus} size={22} stroke={1.6} />
-            </Pressable>
-            <Text
-              accessibilityLabel={`${lastQty.current} in bag`}
-              style={{
-                width: 40,
-                textAlign: "center",
-                fontFamily: F.s,
-                fontSize: 18,
-                color: C.ink,
-              }}
-            >
-              {lastQty.current}
-            </Text>
-          </Animated.View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={open ? "Add one more to bag" : "Add to bag"}
-            onPress={onPress}
+            accessibilityLabel="Remove one from bag"
+            onPress={onMinus}
             style={(s) => [
-              {
-                width: ADD_W,
-                height: 55,
-                alignItems: "center",
-                justifyContent: "center",
-              },
+              { width: 48, height: 55, alignItems: "center", justifyContent: "center" },
               press(s),
             ]}
           >
-            <Icon d={P.plus} size={24} stroke={1.6} />
+            <Icon d={P.minus} size={22} stroke={1.6} />
           </Pressable>
-        </View>
+          <Text
+            accessibilityLabel={`${lastQty.current} in bag`}
+            style={{
+              width: 40,
+              textAlign: "center",
+              fontFamily: F.s,
+              fontSize: 18,
+              color: C.ink,
+            }}
+          >
+            {lastQty.current}
+          </Text>
+        </Animated.View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={open ? "Add one more to bag" : "Add to bag"}
+          onPress={onPress}
+          style={(s) => [
+            { width: ADD_W, height: 55, alignItems: "center", justifyContent: "center" },
+            press(s),
+          ]}
+        >
+          <Icon d={P.plus} size={24} stroke={1.6} />
+        </Pressable>
       </View>
     </Animated.View>
   );

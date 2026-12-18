@@ -41,11 +41,7 @@ const CategoryPills = ({
         }}
       >
         <Text
-          style={{
-            fontFamily: value === c.id ? F.s : F.r,
-            fontSize: 14,
-            color: C.ink,
-          }}
+          style={{ fontFamily: value === c.id ? F.s : F.r, fontSize: 14, color: C.ink }}
         >
           {c.label}
         </Text>
@@ -63,8 +59,7 @@ export default function Menu() {
   const { fly, layer } = useFlyToBag();
   const frontRect = useRef<FrontRect | null>(null);
 
-  const firstCategory: CategoryId =
-    params.category === "drinks" ? "drinks" : "burgers";
+  const firstCategory: CategoryId = params.category === "drinks" ? "drinks" : "burgers";
   const firstIndex = Math.max(
     0,
     byCategory(firstCategory).findIndex((p) => p.id === params.start),
@@ -72,14 +67,12 @@ export default function Menu() {
   const [category, setCategory] = useState<CategoryId>(firstCategory);
   const [startAt, setStartAt] = useState(firstIndex);
   const [index, setIndex] = useState(firstIndex);
-  const [dir, setDir] = useState<1 | -1>(1); // 1 = scrolling down to the next product, -1 = back up
-  const indexRef = useRef(firstIndex);
+  const [dir, setDir] = useState<1 | -1>(1); // 1 = moving to the next product, -1 = back to the previous
   const items = byCategory(category);
   const current = items[index] ?? items[0];
 
-  const onIndexChange = useCallback((i: number) => {
-    setDir(i > indexRef.current ? 1 : -1);
-    indexRef.current = i;
+  const onIndexChange = useCallback((i: number, d: 1 | -1) => {
+    setDir(d);
     setIndex(i);
   }, []);
 
@@ -105,7 +98,6 @@ export default function Menu() {
               setStartAt(0);
               setIndex(0);
               setDir(1);
-              indexRef.current = 0;
             }}
           />
         }
@@ -121,24 +113,19 @@ export default function Menu() {
         onOpen={(p) => router.push(`/product/${p.id}`)}
       />
       <AddButton
-        style={{
-          position: "absolute",
-          right: 30,
-          bottom: Math.max(bottom, 16) + 10,
-        }}
+        style={{ position: "absolute", right: 30, bottom: Math.max(bottom, 16) + 10 }}
         qty={qty}
         onPress={() => {
           add(line);
           const r = frontRect.current;
-          if (r)
-            fly({
-              image: current.image,
-              meta: current.meta,
-              ...r,
-              fromScale: 1,
-            });
+          if (r) fly({ image: current.image, meta: current.meta, ...r, fromScale: 1 });
         }}
-        onMinus={() => (qty > 1 ? setQty(key, qty - 1) : remove(key))}
+        onMinus={() => {
+          if (qty > 1) setQty(key, qty - 1);
+          else remove(key);
+          const r = frontRect.current;
+          if (r) fly({ image: current.image, meta: current.meta, ...r, fromScale: 1, reverse: true });
+        }}
       />
       {layer}
     </View>

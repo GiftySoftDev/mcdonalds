@@ -2,14 +2,7 @@ import { Image } from "expo-image";
 import circleArrowRight from "@iconify-icons/lucide/circle-arrow-right";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import {
-  Animated,
-  Easing,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Animated, Easing, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomNav, NAV_HEIGHT } from "../src/components/BottomNav";
 import { IconifyIcon } from "../src/components/IconifyIcon";
@@ -48,18 +41,9 @@ const MenuCard = ({
       style={{
         marginHorizontal: 19,
         marginBottom: CARD_GAP,
-        opacity: enter.interpolate({
-          inputRange: [0, 0.6],
-          outputRange: [0, 1],
-          extrapolate: "clamp",
-        }),
+        opacity: enter.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: "clamp" }),
         transform: [
-          {
-            translateY: enter.interpolate({
-              inputRange: [0, 1],
-              outputRange: [110, 0],
-            }),
-          },
+          { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [110, 0] }) },
         ],
       }}
     >
@@ -79,13 +63,7 @@ const MenuCard = ({
       >
         {/* the picture stands on the card's lower edge and rises above its top */}
         <View
-          style={{
-            position: "absolute",
-            left: 6,
-            bottom: 2,
-            width: 140,
-            height: 30,
-          }}
+          style={{ position: "absolute", left: 6, bottom: 2, width: 140, height: 30 }}
         >
           <GroundShadow width={140} height={30} opacity={0.3} />
         </View>
@@ -109,23 +87,12 @@ const MenuCard = ({
           <Text
             numberOfLines={1}
             accessibilityRole="header"
-            style={{
-              fontFamily: F.s,
-              fontSize: 20,
-              lineHeight: 26,
-              color: C.ink,
-            }}
+            style={{ fontFamily: F.s, fontSize: 20, lineHeight: 26, color: C.ink }}
           >
             {card.title}
           </Text>
           <Text
-            style={{
-              marginTop: 2,
-              fontFamily: F.r,
-              fontSize: 14,
-              lineHeight: 20,
-              color: C.ink,
-            }}
+            style={{ marginTop: 2, fontFamily: F.r, fontSize: 14, lineHeight: 20, color: C.ink }}
           >
             {card.subtitle}
           </Text>

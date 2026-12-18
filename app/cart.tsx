@@ -51,7 +51,7 @@ const describe = (l: Line) =>
 export default function Bag() {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const { lines, subtotal, unitPrice, setQty, remove, clear } = useStore();
+  const { lines, subtotal, unitPrice, setQty, remove, placeOrder } = useStore();
   const [ordered, setOrdered] = useState(false);
 
   if (ordered) {
@@ -265,8 +265,7 @@ export default function Bag() {
             <Pressable
               accessibilityRole="button"
               onPress={() => {
-                clear();
-                setOrdered(true);
+                if (placeOrder()) setOrdered(true);
               }}
               style={{
                 height: 55,

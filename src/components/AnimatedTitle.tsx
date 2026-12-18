@@ -6,17 +6,20 @@ import { C, F, priceParts } from "../theme";
 const TITLE_H = 58;
 const PRICE_H = 38;
 const PRICE_W = 100;
-const MS = 380;
+const MS = 420;
 
 /**
- * Menu heading that animates when the product changes.
+ * Heading for the product stack. It animates whenever the product changes.
  *
- * direction 1 (scrolling down, next product):
- *   - title and subtitle slide in from the left, inside their container
- *   - the price rolls up, like the year in a date picker
- * direction -1 (scrolling up, previous product):
- *   - title and subtitle slide in from the right, starting faded and smaller and growing to full size
- *   - the price rolls down
+ * Title and subtitle:
+ * - scrolling down (direction 1): the new text slides in from the left and the old text slides
+ *   out to the right
+ * - scrolling up (direction -1): the new text starts small and faint in the top right corner of
+ *   its container and grows towards its place, so it looks like it is coming from far away. The
+ *   old text drifts out to the left.
+ *
+ * Price: rolls like a date picker. Scrolling down (direction 1) it rolls up, scrolling up
+ * (direction -1) it rolls down.
  */
 const Names = ({ p, header }: { p: Product; header?: boolean }) => (
   <>
@@ -27,9 +30,7 @@ const Names = ({ p, header }: { p: Product; header?: boolean }) => (
     >
       {p.title}
     </Text>
-    <Text
-      style={{ fontFamily: F.r, fontSize: 16, lineHeight: 20, color: C.ink }}
-    >
+    <Text style={{ fontFamily: F.r, fontSize: 16, lineHeight: 20, color: C.ink }}>
       {p.subtitle}
     </Text>
   </>
@@ -39,19 +40,10 @@ const Price = ({ p }: { p: Product }) => {
   const { main, pence } = priceParts(p.price);
   return (
     <>
-      <Text
-        style={{
-          fontFamily: F.b,
-          fontSize: 32,
-          lineHeight: PRICE_H,
-          color: C.ink,
-        }}
-      >
+      <Text style={{ fontFamily: F.b, fontSize: 32, lineHeight: PRICE_H, color: C.ink }}>
         {main}
       </Text>
-      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>
-        {pence}
-      </Text>
+      <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>{pence}</Text>
     </>
   );
 };
@@ -79,12 +71,8 @@ export const AnimatedProductTitle = ({
   product: Product;
   direction: 1 | -1;
 }) => {
-  const [shown, setShown] = useState<Shown>({
-    cur: product,
-    prev: null,
-    dir: direction,
-  });
-  // Keep the outgoing product around until the animation has finished
+  const [shown, setShown] = useState<Shown>({ cur: product, prev: null, dir: direction });
+  // the outgoing product stays mounted until the animation has finished
   if (product.id !== shown.cur.id) {
     setShown({ cur: product, prev: shown.cur, dir: direction });
   }
@@ -106,34 +94,31 @@ export const AnimatedProductTitle = ({
   }, [shown.cur.id, shown.prev, t]);
 
   const range = (a: number, b: number, input = [0, 1]) =>
-    t.interpolate({
-      inputRange: input,
-      outputRange: [a, b],
-      extrapolate: "clamp",
-    });
+    t.interpolate({ inputRange: input, outputRange: [a, b], extrapolate: "clamp" });
 
-  const namesCur = prev
-    ? dir === 1
+  const namesCur = !prev
+    ? null
+    : dir === 1
       ? { transform: [{ translateX: range(-w, 0) }] }
       : {
-          opacity: range(0, 1, [0, 0.55]),
-          transformOrigin: "left center",
-          transform: [{ translateX: range(w, 0) }, { scale: range(0.72, 1) }],
-        }
-    : null;
+          opacity: range(0, 1, [0, 0.5]),
+          transformOrigin: "right top",
+          transform: [
+            { translateX: range(w * 0.12, 0) },
+            { translateY: range(-10, 0) },
+            { scale: range(0.28, 1) },
+          ],
+        };
   const namesPrev =
     dir === 1
       ? { transform: [{ translateX: range(0, w) }] }
       : {
-          opacity: range(1, 0, [0, 0.5]),
-          transform: [{ translateX: range(0, -w) }],
+          opacity: range(1, 0, [0, 0.45]),
+          transform: [{ translateX: range(0, -w * 0.3) }],
         };
 
   const priceCur = prev
-    ? {
-        opacity: range(0, 1),
-        transform: [{ translateY: range(dir * PRICE_H, 0) }],
-      }
+    ? { opacity: range(0, 1), transform: [{ translateY: range(dir * PRICE_H, 0) }] }
     : null;
   const pricePrev = {
     opacity: range(1, 0),
@@ -151,12 +136,7 @@ export const AnimatedProductTitle = ({
       }}
     >
       <View
-        style={{
-          flex: 1,
-          height: TITLE_H,
-          marginRight: 12,
-          overflow: "hidden",
-        }}
+        style={{ flex: 1, height: TITLE_H, marginRight: 12, overflow: "hidden" }}
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
       >
         {prev && (
@@ -168,14 +148,7 @@ export const AnimatedProductTitle = ({
           <Names p={cur} header />
         </Animated.View>
       </View>
-      <View
-        style={{
-          width: PRICE_W,
-          height: PRICE_H,
-          marginRight: 19,
-          overflow: "hidden",
-        }}
-      >
+      <View style={{ width: PRICE_W, height: PRICE_H, marginRight: 19, overflow: "hidden" }}>
         {prev && (
           <Animated.View style={[PRICE_BOX, pricePrev]}>
             <Price p={prev} />

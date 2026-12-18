@@ -24,7 +24,7 @@ export const shadow = {
 
 export const gbp = (n: number) => `£${n.toFixed(2)}`;
 
-/** The design shows pence smaller than pounds: "£5." + "78" */
+/** Prices show pence smaller than pounds: "£5." + "78" */
 export const priceParts = (n: number) => {
   const [pounds, pence] = n.toFixed(2).split(".");
   return { main: `£${pounds}.`, pence };

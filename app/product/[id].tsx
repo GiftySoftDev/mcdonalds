@@ -12,6 +12,7 @@ import {
   CupIcon,
   GroundShadow,
   Header,
+  HeartButton,
   Icon,
   P,
   ProductTitle,
@@ -85,8 +86,7 @@ export default function ProductScreen() {
   const scale = useRef(new Animated.Value(1)).current;
   const target = SIZES.find((s) => s.id === size)!.scale;
 
-  // A size change glides to the new size. No spring, so nothing bounces or overshoots;
-  // going to Small shrinks the product smoothly, as if it moves further into the screen.
+  // Changing size glides smoothly to the new scale, so Small appears to move further away
   useEffect(() => {
     Animated.timing(scale, {
       toValue: target,
@@ -110,10 +110,9 @@ export default function ProductScreen() {
   if (!product) return <NotFound />;
   const drink = product.category === "drinks";
   const list = byCategory(product.category);
-  const next =
-    list[(list.findIndex((p) => p.id === product.id) + 1) % list.length];
+  const next = list[(list.findIndex((p) => p.id === product.id) + 1) % list.length];
 
-  // Medium is 296 x 357 of visible pixels in the design; large (1.3x) must still fit the area
+  // Medium is 296 x 357 of visible pixels; large (1.3x) must still fit the area
   const u = Math.min(width, 500) / 430;
   const baseH = Math.min(357 * u, (areaH - 40) / 1.3);
   const baseW = (baseH * 296) / 357;
@@ -123,24 +122,28 @@ export default function ProductScreen() {
   const key = lineKey(line);
   const qty = lines.find((l) => l.key === key)?.qty ?? 0;
 
+  const flight = () => ({
+    image: product.image,
+    meta: product.meta,
+    cx: area.x + area.w / 2,
+    cy: contentY + area.y + areaH / 2,
+    w: baseW,
+    h: baseH,
+    fromScale: target,
+  });
   const addToBag = () => {
     add(line);
-    if (areaH > 0) {
-      fly({
-        image: product.image,
-        meta: product.meta,
-        cx: area.x + area.w / 2,
-        cy: contentY + area.y + areaH / 2,
-        w: baseW,
-        h: baseH,
-        fromScale: target,
-      });
-    }
+    if (areaH > 0) fly(flight());
+  };
+  const removeFromBag = () => {
+    if (qty > 1) setQty(key, qty - 1);
+    else remove(key);
+    if (areaH > 0) fly({ ...flight(), reverse: true });
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Header />
+      <Header extra={<HeartButton id={product.id} />} />
       <Animated.View
         style={{
           flex: 1,
@@ -149,163 +152,146 @@ export default function ProductScreen() {
             outputRange: [0, 1, 1],
           }),
           transform: [
-            {
-              translateY: enter.interpolate({
-                inputRange: [0, 1],
-                outputRange: [90, 0],
-              }),
-            },
+            { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }) },
           ],
         }}
         onLayout={(e) => setContentY(e.nativeEvent.layout.y)}
       >
-        <ProductTitle product={product} />
+      <ProductTitle product={product} />
 
-        <View
-          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-          onLayout={(e) => {
-            const { x, y, width, height } = e.nativeEvent.layout;
-            setAreaH(height);
-            setArea({ x, y, w: width });
-          }}
-        >
-          {areaH > 0 && (
-            <Animated.View
-              style={{ width: baseW, height: baseH, transform: [{ scale }] }}
+      <View
+        style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+        onLayout={(e) => {
+          const { x, y, width, height } = e.nativeEvent.layout;
+          setAreaH(height);
+          setArea({ x, y, w: width });
+        }}
+      >
+        {areaH > 0 && (
+          <Animated.View style={{ width: baseW, height: baseH, transform: [{ scale }] }}>
+            <View
+              style={{
+                position: "absolute",
+                left: -baseW * 0.12,
+                bottom: -baseH * 0.07,
+                width: baseW * 1.24,
+                height: baseH * 0.17,
+              }}
             >
-              <View
+              <GroundShadow width={baseW * 1.24} height={baseH * 0.17} opacity={0.4} />
+            </View>
+            <Image
+              source={product.image}
+              contentFit="fill"
+              priority="high"
+              accessibilityLabel={`${product.title} ${product.subtitle}`}
+              style={fitVisible(product.meta, baseW, baseH)}
+            />
+          </Animated.View>
+        )}
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          paddingHorizontal: 30,
+          marginBottom: 28,
+        }}
+      >
+        {SIZES.map((s) => (
+          <SizeButton
+            key={s.id}
+            label={s.label}
+            selected={size === s.id}
+            onPress={() => setSize(s.id)}
+          >
+            {drink ? (
+              <CupIcon size={ICON_SIZE[s.id]} color={size === s.id ? "#fff" : C.ink} />
+            ) : (
+              <BurgerIcon
+                size={ICON_SIZE[s.id] + 6}
+                color={size === s.id ? "#fff" : C.ink}
+              />
+            )}
+          </SizeButton>
+        ))}
+        {/* "More" shows the next item in this category */}
+        <SizeButton label="More" onPress={() => router.replace(`/product/${next.id}`)}>
+          <Icon d={P.arrow} size={20} />
+        </SizeButton>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingLeft: 41,
+          paddingRight: 30,
+          paddingBottom: Math.max(bottom, 16) + 10,
+        }}
+      >
+        {drink ? (
+          <View
+            accessibilityRole="radiogroup"
+            style={{
+              flexDirection: "row",
+              flex: 1,
+              maxWidth: 200,
+              marginRight: 12,
+              height: 55,
+              borderRadius: 28,
+              padding: 3,
+              backgroundColor: C.pill,
+            }}
+          >
+            {(["hot", "iced"] as const).map((t) => (
+              <Pressable
+                key={t}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: temp === t }}
+                onPress={() => setTemp(t)}
                 style={{
-                  position: "absolute",
-                  left: -baseW * 0.12,
-                  bottom: -baseH * 0.07,
-                  width: baseW * 1.24,
-                  height: baseH * 0.17,
+                  flex: 1,
+                  borderRadius: 25,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: temp === t ? "#fff" : "transparent",
                 }}
               >
-                <GroundShadow
-                  width={baseW * 1.24}
-                  height={baseH * 0.17}
-                  opacity={0.4}
-                />
-              </View>
-              <Image
-                source={product.image}
-                contentFit="fill"
-                priority="high"
-                accessibilityLabel={`${product.title} ${product.subtitle}`}
-                style={fitVisible(product.meta, baseW, baseH)}
-              />
-            </Animated.View>
-          )}
-        </View>
-
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            paddingHorizontal: 30,
-            marginBottom: 28,
-          }}
-        >
-          {SIZES.map((s) => (
-            <SizeButton
-              key={s.id}
-              label={s.label}
-              selected={size === s.id}
-              onPress={() => setSize(s.id)}
-            >
-              {drink ? (
-                <CupIcon
-                  size={ICON_SIZE[s.id]}
-                  color={size === s.id ? "#fff" : C.ink}
-                />
-              ) : (
-                <BurgerIcon
-                  size={ICON_SIZE[s.id] + 6}
-                  color={size === s.id ? "#fff" : C.ink}
-                />
-              )}
-            </SizeButton>
-          ))}
-          {/* "More" shows the next item in this category */}
-          <SizeButton
-            label="More"
-            onPress={() => router.replace(`/product/${next.id}`)}
+                <Text style={{ fontFamily: F.r, fontSize: 16, color: C.ink }}>
+                  {t === "hot" ? "Hot" : "Iced"}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setSheet(true)}
+            style={{
+              flex: 1,
+              maxWidth: 255,
+              marginRight: 12,
+              height: 55,
+              borderRadius: 28,
+              backgroundColor: C.yellow,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <Icon d={P.arrow} size={20} />
-          </SizeButton>
-        </View>
-
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingLeft: 41,
-            paddingRight: 30,
-            paddingBottom: Math.max(bottom, 16) + 10,
-          }}
-        >
-          {drink ? (
-            <View
-              accessibilityRole="radiogroup"
-              style={{
-                flexDirection: "row",
-                flex: 1,
-                maxWidth: 200,
-                marginRight: 12,
-                height: 55,
-                borderRadius: 28,
-                padding: 3,
-                backgroundColor: C.pill,
-              }}
-            >
-              {(["hot", "iced"] as const).map((t) => (
-                <Pressable
-                  key={t}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: temp === t }}
-                  onPress={() => setTemp(t)}
-                  style={{
-                    flex: 1,
-                    borderRadius: 25,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: temp === t ? "#fff" : "transparent",
-                  }}
-                >
-                  <Text style={{ fontFamily: F.r, fontSize: 16, color: C.ink }}>
-                    {t === "hot" ? "Hot" : "Iced"}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setSheet(true)}
-              style={{
-                flex: 1,
-                maxWidth: 255,
-                marginRight: 12,
-                height: 55,
-                borderRadius: 28,
-                backgroundColor: C.yellow,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontFamily: F.m, fontSize: 16, color: C.ink }}>
-                {extras.length ? `Customize (${extras.length})` : "Customize"}
-              </Text>
-            </Pressable>
-          )}
-          <AddButton
-            qty={qty}
-            onPress={addToBag}
-            onMinus={() => (qty > 1 ? setQty(key, qty - 1) : remove(key))}
-          />
-        </View>
+            <Text style={{ fontFamily: F.m, fontSize: 16, color: C.ink }}>
+              {extras.length ? `Customize (${extras.length})` : "Customize"}
+            </Text>
+          </Pressable>
+        )}
+        <AddButton
+          qty={qty}
+          onPress={addToBag}
+          onMinus={removeFromBag}
+        />
+      </View>
       </Animated.View>
 
       {sheet && (
@@ -368,17 +354,13 @@ export default function ProductScreen() {
                 <Text style={{ fontFamily: F.r, fontSize: 16, color: C.ink }}>
                   {x.label}
                   {x.price > 0 && (
-                    <Text
-                      style={{ color: C.mute }}
-                    >{`  +${gbp(x.price)}`}</Text>
+                    <Text style={{ color: C.mute }}>{`  +${gbp(x.price)}`}</Text>
                   )}
                 </Text>
                 <Switch
                   value={extras.includes(x.id)}
                   onValueChange={(on) =>
-                    setExtras((p) =>
-                      on ? [...p, x.id] : p.filter((e) => e !== x.id),
-                    )
+                    setExtras((p) => (on ? [...p, x.id] : p.filter((e) => e !== x.id)))
                   }
                   trackColor={{ true: C.yellow, false: C.pill }}
                   thumbColor="#fff"
@@ -399,9 +381,7 @@ export default function ProductScreen() {
                 shadowOpacity: 0.08,
               }}
             >
-              <Text style={{ fontFamily: F.m, fontSize: 16, color: C.ink }}>
-                Done
-              </Text>
+              <Text style={{ fontFamily: F.m, fontSize: 16, color: C.ink }}>Done</Text>
             </Pressable>
           </View>
         </View>

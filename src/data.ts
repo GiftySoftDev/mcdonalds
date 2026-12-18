@@ -6,7 +6,9 @@ export type SizeId = "small" | "medium" | "large";
 export interface Product {
   id: string;
   category: CategoryId;
+  /** Big first line of the heading, e.g. "Caramel" */
   title: string;
+  /** Small second line, e.g. "Machiato" */
   subtitle: string;
   price: number;
   /** Transparent WebP, built by scripts/optimize_assets.py */
@@ -25,7 +27,7 @@ export const CATEGORIES: { id: CategoryId; label: string }[] = [
   { id: "drinks", label: "Drinks" },
 ];
 
-/** `scale` is relative to the medium size in the design (large is about 1.3x) */
+/** `scale` is relative to the medium size (large is about 1.3x) */
 export const SIZES: { id: SizeId; label: string; scale: number }[] = [
   { id: "small", label: "Small", scale: 0.6 },
   { id: "medium", label: "Medium", scale: 1 },
@@ -40,6 +42,10 @@ export const EXTRAS = [
   { id: "lettuce", label: "No lettuce", price: 0 },
 ];
 
+/**
+ * The first item of each category is the one at the front of the stack. The next two sit behind it,
+ * so keep the order if you want the cascade to look the same.
+ */
 export const products: Product[] = [
   // Burgers
   {
@@ -231,6 +237,5 @@ export const MENU_CARDS: MenuCard[] = [
   },
 ];
 
-export const byCategory = (c: CategoryId) =>
-  products.filter((p) => p.category === c);
+export const byCategory = (c: CategoryId) => products.filter((p) => p.category === c);
 export const getProduct = (id?: string) => products.find((p) => p.id === id);

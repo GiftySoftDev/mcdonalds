@@ -1,18 +1,13 @@
 import { Image } from "expo-image";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactElement,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { Animated, Easing, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fitVisible, type Meta } from "../imageFit";
 
 /**
- * "Add to bag" feedback: a copy of the product slides diagonally up and to the right, shrinking
- * into the bag icon in the header.
+ * Bag feedback. Adding: a copy of the product slides diagonally up and to the right, shrinking
+ * into the bag icon in the header. Removing (`reverse: true`): the same flight the other way, a
+ * copy leaves the bag and slides back down to the product, growing as it goes.
  *
  *   const { fly, layer } = useFlyToBag();
  *   ...
@@ -29,6 +24,8 @@ export interface Shot {
   w: number;
   h: number;
   fromScale: number;
+  /** Fly from the bag to the product instead of from the product to the bag */
+  reverse?: boolean;
 }
 
 const FLIGHT_MS = 700;
@@ -50,13 +47,15 @@ const Flight = ({
     Animated.timing(t, {
       toValue: 1,
       duration: FLIGHT_MS,
-      easing: Easing.bezier(0.45, 0, 0.2, 1),
+      easing: shot.reverse ? Easing.bezier(0.2, 0, 0.55, 1) : Easing.bezier(0.45, 0, 0.2, 1),
       useNativeDriver: true,
     }).start(({ finished }) => finished && onDone());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const line = (a: number, b: number) =>
-    t.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
+  const line = (a: number, b: number) => t.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
+  const { reverse } = shot;
+  const dx = toX - shot.cx;
+  const dy = toY - shot.cy;
   return (
     <Animated.View
       style={{
@@ -65,14 +64,13 @@ const Flight = ({
         top: shot.cy - shot.h / 2,
         width: shot.w,
         height: shot.h,
-        opacity: t.interpolate({
-          inputRange: [0, 0.82, 1],
-          outputRange: [1, 1, 0],
-        }),
+        opacity: reverse
+          ? t.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 1, 1, 0] })
+          : t.interpolate({ inputRange: [0, 0.82, 1], outputRange: [1, 1, 0] }),
         transform: [
-          { translateX: line(0, toX - shot.cx) },
-          { translateY: line(0, toY - shot.cy) },
-          { scale: line(shot.fromScale, END_SCALE) },
+          { translateX: reverse ? line(dx, 0) : line(0, dx) },
+          { translateY: reverse ? line(dy, 0) : line(0, dy) },
+          { scale: reverse ? line(END_SCALE, shot.fromScale) : line(shot.fromScale, END_SCALE) },
         ],
       }}
     >
@@ -107,14 +105,7 @@ export const useFlyToBag = (): {
     <View
       pointerEvents="none"
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={{
-        position: "absolute",
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-        zIndex: 50,
-      }}
+      style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 50 }}
     >
       {width > 0 &&
         shots.map((s) => (
