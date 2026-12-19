@@ -285,4 +285,3 @@ export default function Bag() {
     </View>
   );
 }
-// trigger github action deploy
