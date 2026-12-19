@@ -31,7 +31,9 @@ export const Rise = ({
             extrapolate: "clamp",
           }),
           transform: [
-            { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }) },
+            {
+              translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }),
+            },
           ],
         },
         style,

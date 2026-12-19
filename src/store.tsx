@@ -137,7 +137,15 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
         const key = keyOf(ol);
         const at = next.findIndex((l) => l.key === key);
         if (at >= 0) next[at] = { ...next[at], qty: next[at].qty + ol.qty };
-        else next.push({ id: ol.id, size: ol.size, temp: ol.temp, extras: ol.extras, key, qty: ol.qty });
+        else
+          next.push({
+            id: ol.id,
+            size: ol.size,
+            temp: ol.temp,
+            extras: ol.extras,
+            key,
+            qty: ol.qty,
+          });
       }
       return next;
     });
@@ -187,7 +195,19 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       readIds,
       markRead,
     };
-  }, [lines, add, setQty, remove, clear, saved, toggleSaved, orders, reorder, readIds, markRead]);
+  }, [
+    lines,
+    add,
+    setQty,
+    remove,
+    clear,
+    saved,
+    toggleSaved,
+    orders,
+    reorder,
+    readIds,
+    markRead,
+  ]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };

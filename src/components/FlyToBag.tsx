@@ -47,12 +47,15 @@ const Flight = ({
     Animated.timing(t, {
       toValue: 1,
       duration: FLIGHT_MS,
-      easing: shot.reverse ? Easing.bezier(0.2, 0, 0.55, 1) : Easing.bezier(0.45, 0, 0.2, 1),
+      easing: shot.reverse
+        ? Easing.bezier(0.2, 0, 0.55, 1)
+        : Easing.bezier(0.45, 0, 0.2, 1),
       useNativeDriver: true,
     }).start(({ finished }) => finished && onDone());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const line = (a: number, b: number) => t.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
+  const line = (a: number, b: number) =>
+    t.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
   const { reverse } = shot;
   const dx = toX - shot.cx;
   const dy = toY - shot.cy;
@@ -70,7 +73,11 @@ const Flight = ({
         transform: [
           { translateX: reverse ? line(dx, 0) : line(0, dx) },
           { translateY: reverse ? line(dy, 0) : line(0, dy) },
-          { scale: reverse ? line(END_SCALE, shot.fromScale) : line(shot.fromScale, END_SCALE) },
+          {
+            scale: reverse
+              ? line(END_SCALE, shot.fromScale)
+              : line(shot.fromScale, END_SCALE),
+          },
         ],
       }}
     >

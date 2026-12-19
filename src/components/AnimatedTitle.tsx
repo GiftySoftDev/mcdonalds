@@ -26,7 +26,7 @@ const Names = ({ p, header }: { p: Product; header?: boolean }) => (
     <Text
       numberOfLines={1}
       accessibilityRole={header ? "header" : undefined}
-      style={{ fontFamily: F.b, fontSize: 32, lineHeight: 38, color: C.ink }}
+      style={{ fontFamily: F.s, fontSize: 30, lineHeight: 38, color: C.ink }}
     >
       {p.title}
     </Text>
@@ -40,7 +40,14 @@ const Price = ({ p }: { p: Product }) => {
   const { main, pence } = priceParts(p.price);
   return (
     <>
-      <Text style={{ fontFamily: F.b, fontSize: 32, lineHeight: PRICE_H, color: C.ink }}>
+      <Text
+        style={{
+          fontFamily: F.m,
+          fontSize: 32,
+          lineHeight: PRICE_H,
+          color: C.ink,
+        }}
+      >
         {main}
       </Text>
       <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>{pence}</Text>
@@ -71,7 +78,11 @@ export const AnimatedProductTitle = ({
   product: Product;
   direction: 1 | -1;
 }) => {
-  const [shown, setShown] = useState<Shown>({ cur: product, prev: null, dir: direction });
+  const [shown, setShown] = useState<Shown>({
+    cur: product,
+    prev: null,
+    dir: direction,
+  });
   // the outgoing product stays mounted until the animation has finished
   if (product.id !== shown.cur.id) {
     setShown({ cur: product, prev: shown.cur, dir: direction });
@@ -94,31 +105,34 @@ export const AnimatedProductTitle = ({
   }, [shown.cur.id, shown.prev, t]);
 
   const range = (a: number, b: number, input = [0, 1]) =>
-    t.interpolate({ inputRange: input, outputRange: [a, b], extrapolate: "clamp" });
+    t.interpolate({
+      inputRange: input,
+      outputRange: [a, b],
+      extrapolate: "clamp",
+    });
 
   const namesCur = !prev
     ? null
-    : dir === 1
-      ? { transform: [{ translateX: range(-w, 0) }] }
-      : {
-          opacity: range(0, 1, [0, 0.5]),
-          transformOrigin: "right top",
-          transform: [
-            { translateX: range(w * 0.12, 0) },
-            { translateY: range(-10, 0) },
-            { scale: range(0.28, 1) },
-          ],
-        };
-  const namesPrev =
-    dir === 1
-      ? { transform: [{ translateX: range(0, w) }] }
-      : {
-          opacity: range(1, 0, [0, 0.45]),
-          transform: [{ translateX: range(0, -w * 0.3) }],
-        };
+    : {
+        opacity: range(0, 1, [0, 0.5]),
+        transformOrigin: dir === 1 ? "left top" : "right top",
+        transform: [
+          { translateX: range(-dir * w * 0.12, 0) },
+          { translateY: range(-10, 0) },
+          { scale: range(0.28, 1) },
+        ],
+      };
+
+  const namesPrev = {
+    opacity: range(1, 0, [0, 0.45]),
+    transform: [{ translateX: range(0, dir * w * 0.3) }],
+  };
 
   const priceCur = prev
-    ? { opacity: range(0, 1), transform: [{ translateY: range(dir * PRICE_H, 0) }] }
+    ? {
+        opacity: range(0, 1),
+        transform: [{ translateY: range(dir * PRICE_H, 0) }],
+      }
     : null;
   const pricePrev = {
     opacity: range(1, 0),
@@ -129,14 +143,19 @@ export const AnimatedProductTitle = ({
     <View
       style={{
         paddingHorizontal: 24,
-        paddingTop: 10,
+        paddingTop: 20,
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "flex-start",
       }}
     >
       <View
-        style={{ flex: 1, height: TITLE_H, marginRight: 12, overflow: "hidden" }}
+        style={{
+          flex: 1,
+          height: TITLE_H,
+          marginRight: 12,
+          overflow: "hidden",
+        }}
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
       >
         {prev && (
@@ -148,7 +167,14 @@ export const AnimatedProductTitle = ({
           <Names p={cur} header />
         </Animated.View>
       </View>
-      <View style={{ width: PRICE_W, height: PRICE_H, marginRight: 19, overflow: "hidden" }}>
+      <View
+        style={{
+          width: PRICE_W,
+          height: PRICE_H,
+          marginRight: 19,
+          overflow: "hidden",
+        }}
+      >
         {prev && (
           <Animated.View style={[PRICE_BOX, pricePrev]}>
             <Price p={prev} />

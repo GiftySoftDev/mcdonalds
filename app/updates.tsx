@@ -107,7 +107,12 @@ export default function Updates() {
                         justifyContent: "center",
                       }}
                     >
-                      <IconifyIcon icon={look.icon} size={22} stroke={1.6} color={look.fg} />
+                      <IconifyIcon
+                        icon={look.icon}
+                        size={22}
+                        stroke={1.6}
+                        color={look.fg}
+                      />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text
@@ -120,12 +125,22 @@ export default function Updates() {
                         {n.title}
                       </Text>
                       <Text
-                        style={{ fontFamily: F.r, fontSize: 14, color: C.mute, marginTop: 2 }}
+                        style={{
+                          fontFamily: F.r,
+                          fontSize: 14,
+                          color: C.mute,
+                          marginTop: 2,
+                        }}
                       >
                         {n.body}
                       </Text>
                       <Text
-                        style={{ fontFamily: F.r, fontSize: 12, color: C.mute, marginTop: 8 }}
+                        style={{
+                          fontFamily: F.r,
+                          fontSize: 12,
+                          color: C.mute,
+                          marginTop: 8,
+                        }}
                       >
                         {n.label ?? relTime(n.at, now)}
                       </Text>

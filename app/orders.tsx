@@ -84,7 +84,9 @@ export default function Orders() {
                         justifyContent: "center",
                       }}
                     >
-                      <Text style={{ fontFamily: F.m, fontSize: 12, color: PILL[status].fg }}>
+                      <Text
+                        style={{ fontFamily: F.m, fontSize: 12, color: PILL[status].fg }}
+                      >
                         {status}
                       </Text>
                     </View>
@@ -97,13 +99,19 @@ export default function Orders() {
                       return (
                         <View
                           key={k}
-                          style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}
+                          style={{
+                            flexDirection: "row",
+                            justifyContent: "space-between",
+                            gap: 12,
+                          }}
                         >
                           <View style={{ flex: 1 }}>
                             <Text style={{ fontFamily: F.m, fontSize: 15, color: C.ink }}>
                               {l.qty} × {p.title} {p.subtitle}
                             </Text>
-                            <Text style={{ fontFamily: F.r, fontSize: 12, color: C.mute }}>
+                            <Text
+                              style={{ fontFamily: F.r, fontSize: 12, color: C.mute }}
+                            >
                               {describeLine(l)}
                             </Text>
                           </View>
@@ -129,7 +137,9 @@ export default function Orders() {
                     }}
                   >
                     <View>
-                      <Text style={{ fontFamily: F.r, fontSize: 12, color: C.mute }}>Total</Text>
+                      <Text style={{ fontFamily: F.r, fontSize: 12, color: C.mute }}>
+                        Total
+                      </Text>
                       <Text style={{ fontFamily: F.b, fontSize: 18, color: C.ink }}>
                         {gbp(o.total)}
                       </Text>
@@ -151,7 +161,9 @@ export default function Orders() {
                         transform: [{ scale: pressed ? 0.96 : 1 }],
                       })}
                     >
-                      <Text style={{ fontFamily: F.m, fontSize: 15, color: C.ink }}>Reorder</Text>
+                      <Text style={{ fontFamily: F.m, fontSize: 15, color: C.ink }}>
+                        Reorder
+                      </Text>
                     </Pressable>
                   </View>
                 </View>

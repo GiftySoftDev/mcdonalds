@@ -24,15 +24,11 @@
       "favicon": "./assets/favicon.png",
       "name": "McDonalds"
     },
-    "plugins": [
-      "expo-router",
-      "expo-image",
-      "expo-font",
-      "expo-asset"
-    ],
+    "plugins": ["expo-router", "expo-image", "expo-font", "expo-asset"],
     "scheme": "mcdonalds",
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/mcdonalds"
     }
   }
 }

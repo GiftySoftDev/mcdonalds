@@ -1,7 +1,7 @@
 export const C = {
   bg: "#FFFFFF",
   ink: "#000000",
-  yellow: "#FEB60A",
+  yellow: "#FEB30A",
   mute: "#6E6E6E",
   line: "#C9C9C9",
   pill: "#EDEDED",
