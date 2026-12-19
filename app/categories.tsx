@@ -41,9 +41,15 @@ const MenuCard = ({
       style={{
         marginHorizontal: 19,
         marginBottom: CARD_GAP,
-        opacity: enter.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: "clamp" }),
+        opacity: enter.interpolate({
+          inputRange: [0, 0.6],
+          outputRange: [0, 1],
+          extrapolate: "clamp",
+        }),
         transform: [
-          { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [110, 0] }) },
+          {
+            translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [110, 0] }),
+          },
         ],
       }}
     >
@@ -92,7 +98,13 @@ const MenuCard = ({
             {card.title}
           </Text>
           <Text
-            style={{ marginTop: 2, fontFamily: F.r, fontSize: 14, lineHeight: 20, color: C.ink }}
+            style={{
+              marginTop: 2,
+              fontFamily: F.r,
+              fontSize: 14,
+              lineHeight: 20,
+              color: C.ink,
+            }}
           >
             {card.subtitle}
           </Text>

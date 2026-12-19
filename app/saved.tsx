@@ -24,13 +24,12 @@ export default function Saved() {
   const products = saved.map((id) => getProduct(id)).filter((p): p is Product => !!p);
 
   // the same choice the "+" on the menu adds: medium, and iced for drinks
-  const quick = (p: Product) =>
-    ({
-      id: p.id,
-      size: "medium" as const,
-      temp: p.category === "drinks" ? ("iced" as const) : undefined,
-      extras: [],
-    });
+  const quick = (p: Product) => ({
+    id: p.id,
+    size: "medium" as const,
+    temp: p.category === "drinks" ? ("iced" as const) : undefined,
+    extras: [],
+  });
   const inBag = (p: Product) =>
     lines.filter((l) => l.id === p.id).reduce((n, l) => n + l.qty, 0);
 
@@ -56,7 +55,11 @@ export default function Saved() {
           {products.map((p, i) => {
             const n = inBag(p);
             return (
-              <Rise key={p.id} index={i} style={{ marginHorizontal: 19, marginBottom: 56 }}>
+              <Rise
+                key={p.id}
+                index={i}
+                style={{ marginHorizontal: 19, marginBottom: 56 }}
+              >
                 <View
                   style={{
                     height: CARD_H,
@@ -76,13 +79,25 @@ export default function Saved() {
                   />
                   <View
                     pointerEvents="none"
-                    style={{ position: "absolute", left: 4, bottom: 2, width: 128, height: 28 }}
+                    style={{
+                      position: "absolute",
+                      left: 4,
+                      bottom: 2,
+                      width: 128,
+                      height: 28,
+                    }}
                   >
                     <GroundShadow width={128} height={28} opacity={0.3} />
                   </View>
                   <View
                     pointerEvents="none"
-                    style={{ position: "absolute", left: 10, bottom: 8, width: IMG_W, height: IMG_H }}
+                    style={{
+                      position: "absolute",
+                      left: 10,
+                      bottom: 8,
+                      width: IMG_W,
+                      height: IMG_H,
+                    }}
                   >
                     <Image
                       source={p.image}
@@ -97,14 +112,33 @@ export default function Saved() {
                     <Text
                       numberOfLines={1}
                       accessibilityRole="header"
-                      style={{ fontFamily: F.s, fontSize: 20, lineHeight: 26, color: C.ink }}
+                      style={{
+                        fontFamily: F.s,
+                        fontSize: 20,
+                        lineHeight: 26,
+                        color: C.ink,
+                      }}
                     >
                       {p.title}
                     </Text>
-                    <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: C.mute }}>
+                    <Text
+                      style={{
+                        fontFamily: F.r,
+                        fontSize: 14,
+                        lineHeight: 20,
+                        color: C.mute,
+                      }}
+                    >
                       {p.subtitle}
                     </Text>
-                    <Text style={{ fontFamily: F.b, fontSize: 17, marginTop: 10, color: C.ink }}>
+                    <Text
+                      style={{
+                        fontFamily: F.b,
+                        fontSize: 17,
+                        marginTop: 10,
+                        color: C.ink,
+                      }}
+                    >
                       {gbp(p.price)}
                     </Text>
                   </View>
@@ -138,7 +172,9 @@ export default function Saved() {
                     })}
                   >
                     {n > 0 && (
-                      <Text style={{ fontFamily: F.s, fontSize: 14, color: C.ink }}>{n}</Text>
+                      <Text style={{ fontFamily: F.s, fontSize: 14, color: C.ink }}>
+                        {n}
+                      </Text>
                     )}
                     <Icon d={P.plus} size={20} stroke={1.8} />
                   </Pressable>

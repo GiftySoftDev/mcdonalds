@@ -16,7 +16,15 @@ export const EmptyState = ({
   action: string;
   onAction: () => void;
 }) => (
-  <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 8 }}>
+  <View
+    style={{
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 32,
+      gap: 8,
+    }}
+  >
     <View
       style={{
         width: 84,
@@ -30,7 +38,10 @@ export const EmptyState = ({
     >
       <IconifyIcon icon={icon} size={36} stroke={1.4} />
     </View>
-    <Text accessibilityRole="header" style={{ fontFamily: F.b, fontSize: 22, color: C.ink }}>
+    <Text
+      accessibilityRole="header"
+      style={{ fontFamily: F.b, fontSize: 22, color: C.ink }}
+    >
       {title}
     </Text>
     <Text style={{ fontFamily: F.r, fontSize: 14, color: C.mute, textAlign: "center" }}>

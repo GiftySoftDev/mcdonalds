@@ -152,146 +152,146 @@ export default function ProductScreen() {
             outputRange: [0, 1, 1],
           }),
           transform: [
-            { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }) },
+            {
+              translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }),
+            },
           ],
         }}
         onLayout={(e) => setContentY(e.nativeEvent.layout.y)}
       >
-      <ProductTitle product={product} />
+        <ProductTitle product={product} />
 
-      <View
-        style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-        onLayout={(e) => {
-          const { x, y, width, height } = e.nativeEvent.layout;
-          setAreaH(height);
-          setArea({ x, y, w: width });
-        }}
-      >
-        {areaH > 0 && (
-          <Animated.View style={{ width: baseW, height: baseH, transform: [{ scale }] }}>
-            <View
-              style={{
-                position: "absolute",
-                left: -baseW * 0.12,
-                bottom: -baseH * 0.07,
-                width: baseW * 1.24,
-                height: baseH * 0.17,
-              }}
+        <View
+          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+          onLayout={(e) => {
+            const { x, y, width, height } = e.nativeEvent.layout;
+            setAreaH(height);
+            setArea({ x, y, w: width });
+          }}
+        >
+          {areaH > 0 && (
+            <Animated.View
+              style={{ width: baseW, height: baseH, transform: [{ scale }] }}
             >
-              <GroundShadow width={baseW * 1.24} height={baseH * 0.17} opacity={0.4} />
-            </View>
-            <Image
-              source={product.image}
-              contentFit="fill"
-              priority="high"
-              accessibilityLabel={`${product.title} ${product.subtitle}`}
-              style={fitVisible(product.meta, baseW, baseH)}
-            />
-          </Animated.View>
-        )}
-      </View>
-
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          paddingHorizontal: 30,
-          marginBottom: 28,
-        }}
-      >
-        {SIZES.map((s) => (
-          <SizeButton
-            key={s.id}
-            label={s.label}
-            selected={size === s.id}
-            onPress={() => setSize(s.id)}
-          >
-            {drink ? (
-              <CupIcon size={ICON_SIZE[s.id]} color={size === s.id ? "#fff" : C.ink} />
-            ) : (
-              <BurgerIcon
-                size={ICON_SIZE[s.id] + 6}
-                color={size === s.id ? "#fff" : C.ink}
-              />
-            )}
-          </SizeButton>
-        ))}
-        {/* "More" shows the next item in this category */}
-        <SizeButton label="More" onPress={() => router.replace(`/product/${next.id}`)}>
-          <Icon d={P.arrow} size={20} />
-        </SizeButton>
-      </View>
-
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingLeft: 41,
-          paddingRight: 30,
-          paddingBottom: Math.max(bottom, 16) + 10,
-        }}
-      >
-        {drink ? (
-          <View
-            accessibilityRole="radiogroup"
-            style={{
-              flexDirection: "row",
-              flex: 1,
-              maxWidth: 200,
-              marginRight: 12,
-              height: 55,
-              borderRadius: 28,
-              padding: 3,
-              backgroundColor: C.pill,
-            }}
-          >
-            {(["hot", "iced"] as const).map((t) => (
-              <Pressable
-                key={t}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: temp === t }}
-                onPress={() => setTemp(t)}
+              <View
                 style={{
-                  flex: 1,
-                  borderRadius: 25,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: temp === t ? "#fff" : "transparent",
+                  position: "absolute",
+                  left: -baseW * 0.12,
+                  bottom: -baseH * 0.07,
+                  width: baseW * 1.24,
+                  height: baseH * 0.17,
                 }}
               >
-                <Text style={{ fontFamily: F.r, fontSize: 16, color: C.ink }}>
-                  {t === "hot" ? "Hot" : "Iced"}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setSheet(true)}
-            style={{
-              flex: 1,
-              maxWidth: 255,
-              marginRight: 12,
-              height: 55,
-              borderRadius: 28,
-              backgroundColor: C.yellow,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ fontFamily: F.m, fontSize: 16, color: C.ink }}>
-              {extras.length ? `Customize (${extras.length})` : "Customize"}
-            </Text>
-          </Pressable>
-        )}
-        <AddButton
-          qty={qty}
-          onPress={addToBag}
-          onMinus={removeFromBag}
-        />
-      </View>
+                <GroundShadow width={baseW * 1.24} height={baseH * 0.17} opacity={0.4} />
+              </View>
+              <Image
+                source={product.image}
+                contentFit="fill"
+                priority="high"
+                accessibilityLabel={`${product.title} ${product.subtitle}`}
+                style={fitVisible(product.meta, baseW, baseH)}
+              />
+            </Animated.View>
+          )}
+        </View>
+
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            paddingHorizontal: 30,
+            marginBottom: 28,
+          }}
+        >
+          {SIZES.map((s) => (
+            <SizeButton
+              key={s.id}
+              label={s.label}
+              selected={size === s.id}
+              onPress={() => setSize(s.id)}
+            >
+              {drink ? (
+                <CupIcon size={ICON_SIZE[s.id]} color={size === s.id ? "#fff" : C.ink} />
+              ) : (
+                <BurgerIcon
+                  size={ICON_SIZE[s.id] + 6}
+                  color={size === s.id ? "#fff" : C.ink}
+                />
+              )}
+            </SizeButton>
+          ))}
+          {/* "More" shows the next item in this category */}
+          <SizeButton label="More" onPress={() => router.replace(`/product/${next.id}`)}>
+            <Icon d={P.arrow} size={20} />
+          </SizeButton>
+        </View>
+
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingLeft: 41,
+            paddingRight: 30,
+            paddingBottom: Math.max(bottom, 16) + 10,
+          }}
+        >
+          {drink ? (
+            <View
+              accessibilityRole="radiogroup"
+              style={{
+                flexDirection: "row",
+                flex: 1,
+                maxWidth: 200,
+                marginRight: 12,
+                height: 55,
+                borderRadius: 28,
+                padding: 3,
+                backgroundColor: C.pill,
+              }}
+            >
+              {(["hot", "iced"] as const).map((t) => (
+                <Pressable
+                  key={t}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: temp === t }}
+                  onPress={() => setTemp(t)}
+                  style={{
+                    flex: 1,
+                    borderRadius: 25,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: temp === t ? "#fff" : "transparent",
+                  }}
+                >
+                  <Text style={{ fontFamily: F.r, fontSize: 16, color: C.ink }}>
+                    {t === "hot" ? "Hot" : "Iced"}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setSheet(true)}
+              style={{
+                flex: 1,
+                maxWidth: 255,
+                marginRight: 12,
+                height: 55,
+                borderRadius: 28,
+                backgroundColor: C.yellow,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontFamily: F.m, fontSize: 16, color: C.ink }}>
+                {extras.length ? `Customize (${extras.length})` : "Customize"}
+              </Text>
+            </Pressable>
+          )}
+          <AddButton qty={qty} onPress={addToBag} onMinus={removeFromBag} />
+        </View>
       </Animated.View>
 
       {sheet && (

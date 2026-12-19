@@ -109,27 +109,37 @@ let shadowSeq = 0;
 export const GroundShadow = ({
   width,
   height,
-  opacity = 0.34,
+  opacity = 0.68,
 }: {
   width: number;
   height: number;
   opacity?: number;
 }) => {
-  // Gradient ids must be unique per instance: when two screens are mounted at once, a shared id
-  // makes the fill disappear as soon as the other instance unmounts.
   const [id] = useState(() => `ground-shadow-${++shadowSeq}`);
+
+  // Expand the SVG canvas by 35% so the outer fade has plenty of room to dissolve completely
+  const spread = 1.35;
+  const w = width * spread;
+  const h = height * spread;
+
   return (
     <Svg
-      width={width}
-      height={height}
+      width={w}
+      height={h}
       viewBox="0 0 100 20"
       preserveAspectRatio="none"
-      style={{ position: "absolute" }}
+      style={{
+        position: "absolute",
+        marginLeft: -(w - width) / 2,
+        marginTop: -(h - height) / 2,
+      }}
     >
       <Defs>
         <RadialGradient id={id} cx="50%" cy="50%" rx="50%" ry="50%">
           <Stop offset="0" stopColor="#000" stopOpacity={opacity} />
-          <Stop offset="0.6" stopColor="#000" stopOpacity={opacity * 0.4} />
+          <Stop offset="0.35" stopColor="#000" stopOpacity={opacity * 0.55} />
+          <Stop offset="0.65" stopColor="#000" stopOpacity={opacity * 0.18} />
+          <Stop offset="0.85" stopColor="#000" stopOpacity={opacity * 0.04} />
           <Stop offset="1" stopColor="#000" stopOpacity={0} />
         </RadialGradient>
       </Defs>
@@ -269,7 +279,12 @@ export const HeartButton = ({ id }: { id: string }) => {
       }}
     >
       <Animated.View style={{ transform: [{ scale: pop }] }}>
-        <IconifyIcon icon={heart} size={25} stroke={1.5} fill={on ? C.yellow : undefined} />
+        <IconifyIcon
+          icon={heart}
+          size={25}
+          stroke={1.5}
+          fill={on ? C.yellow : undefined}
+        />
       </Animated.View>
     </Pressable>
   );
@@ -291,7 +306,12 @@ export const ProductTitle = ({ product }: { product: Product }) => {
         <Text
           numberOfLines={1}
           accessibilityRole="header"
-          style={{ fontFamily: F.b, fontSize: 32, lineHeight: 38, color: C.ink }}
+          style={{
+            fontFamily: F.b,
+            fontSize: 32,
+            lineHeight: 38,
+            color: C.ink,
+          }}
         >
           {product.title}
         </Text>
@@ -299,8 +319,21 @@ export const ProductTitle = ({ product }: { product: Product }) => {
           {product.subtitle}
         </Text>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "baseline", marginRight: 19 }}>
-        <Text style={{ fontFamily: F.b, fontSize: 32, lineHeight: 38, color: C.ink }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "baseline",
+          marginRight: 19,
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: F.b,
+            fontSize: 32,
+            lineHeight: 38,
+            color: C.ink,
+          }}
+        >
           {main}
         </Text>
         <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>{pence}</Text>
@@ -343,8 +376,15 @@ export const AddButton = ({
     }).start();
   }, [grow, open]);
 
-  const width = grow.interpolate({ inputRange: [0, 1], outputRange: [ADD_W, ADD_W + STEP_W] });
-  const circle = grow.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: "clamp" });
+  const width = grow.interpolate({
+    inputRange: [0, 1],
+    outputRange: [ADD_W, ADD_W + STEP_W],
+  });
+  const circle = grow.interpolate({
+    inputRange: [0, 0.6],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  });
   const press = ({ pressed }: { pressed: boolean }) => ({
     transform: [{ scale: pressed ? 0.92 : 1 }],
   });
@@ -391,7 +431,12 @@ export const AddButton = ({
             accessibilityLabel="Remove one from bag"
             onPress={onMinus}
             style={(s) => [
-              { width: 48, height: 55, alignItems: "center", justifyContent: "center" },
+              {
+                width: 48,
+                height: 55,
+                alignItems: "center",
+                justifyContent: "center",
+              },
               press(s),
             ]}
           >
@@ -415,7 +460,12 @@ export const AddButton = ({
           accessibilityLabel={open ? "Add one more to bag" : "Add to bag"}
           onPress={onPress}
           style={(s) => [
-            { width: ADD_W, height: 55, alignItems: "center", justifyContent: "center" },
+            {
+              width: ADD_W,
+              height: 55,
+              alignItems: "center",
+              justifyContent: "center",
+            },
             press(s),
           ]}
         >

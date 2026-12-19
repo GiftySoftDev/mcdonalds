@@ -24,7 +24,13 @@ const hero = MENU_CARDS.find((c) => c.id === "chicken-burger")!;
 const Section = ({ title }: { title: string }) => (
   <Text
     accessibilityRole="header"
-    style={{ fontFamily: F.b, fontSize: 20, color: C.ink, paddingHorizontal: 24, marginBottom: 14 }}
+    style={{
+      fontFamily: F.b,
+      fontSize: 20,
+      color: C.ink,
+      paddingHorizontal: 24,
+      marginBottom: 14,
+    }}
   >
     {title}
   </Text>
@@ -67,7 +73,7 @@ export default function Home() {
             accessibilityLabel="Enjoy your craving. Order now."
             onPress={() => router.push("/categories")}
             style={({ pressed }) => ({
-              height: 160,
+              height: 180,
               borderRadius: 28,
               backgroundColor: C.yellow,
               padding: 22,
@@ -76,10 +82,24 @@ export default function Home() {
             })}
           >
             <View style={{ width: 190 }}>
-              <Text style={{ fontFamily: F.b, fontSize: 24, lineHeight: 29, color: C.ink }}>
+              <Text
+                style={{
+                  fontFamily: F.s,
+                  fontSize: 24,
+                  lineHeight: 29,
+                  color: C.ink,
+                }}
+              >
                 Enjoy your craving
               </Text>
-              <Text style={{ fontFamily: F.m, fontSize: 13, color: "#fff", marginTop: 6 }}>
+              <Text
+                style={{
+                  fontFamily: F.m,
+                  fontSize: 14,
+                  color: "#fff",
+                  marginTop: 6,
+                }}
+              >
                 Every bit of it is worth the sip anyday..
               </Text>
               <View
@@ -94,12 +114,21 @@ export default function Home() {
                   justifyContent: "center",
                 }}
               >
-                <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>Order now</Text>
+                <Text style={{ fontFamily: F.m, fontSize: 14, color: C.ink }}>
+                  Order now
+                </Text>
               </View>
             </View>
             <View
               pointerEvents="none"
-              style={{ position: "absolute", right: 6, top: -34, width: 150, height: 170 }}
+              style={{
+                position: "absolute",
+                right: 6,
+                top: -40,
+                width: 150,
+                height: 170,
+                transform: [{ scale: 1.2 }],
+              }}
             >
               <Image
                 source={hero.image}
@@ -115,7 +144,11 @@ export default function Home() {
           <View style={{ flexDirection: "row", gap: 14, paddingHorizontal: 24 }}>
             {(
               [
-                { id: "burgers", label: "Burgers", icon: <BurgerIcon size={28} /> },
+                {
+                  id: "burgers",
+                  label: "Burgers",
+                  icon: <BurgerIcon size={28} />,
+                },
                 { id: "drinks", label: "Drinks", icon: <CupIcon size={28} /> },
               ] as const
             ).map((c) => (
@@ -139,7 +172,15 @@ export default function Home() {
               >
                 {c.icon}
                 <View>
-                  <Text style={{ fontFamily: F.s, fontSize: 17, color: C.ink }}>{c.label}</Text>
+                  <Text
+                    style={{
+                      fontFamily: F.s,
+                      fontSize: 17,
+                      color: C.ink,
+                    }}
+                  >
+                    {c.label}
+                  </Text>
                   <Text style={{ fontFamily: F.r, fontSize: 12, color: C.mute }}>
                     {byCategory(c.id).length} items
                   </Text>
@@ -154,7 +195,11 @@ export default function Home() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24, gap: 14 }}
+            contentContainerStyle={{
+              paddingHorizontal: 24,
+              paddingBottom: 24,
+              gap: 14,
+            }}
             style={{ marginBottom: -24 }}
           >
             {popular.map((p) => (
@@ -181,7 +226,10 @@ export default function Home() {
                     style={fitVisible(p.meta, 126, 138)}
                   />
                 </View>
-                <Text numberOfLines={1} style={{ fontFamily: F.s, fontSize: 15, color: C.ink }}>
+                <Text
+                  numberOfLines={1}
+                  style={{ fontFamily: F.s, fontSize: 15, color: C.ink }}
+                >
                   {p.title}
                 </Text>
                 <View
@@ -218,7 +266,12 @@ export default function Home() {
                 shadowRadius: 18,
               }}
             >
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                }}
+              >
                 <Text style={{ fontFamily: F.s, fontSize: 16, color: C.ink }}>
                   Order #{last.number}
                 </Text>
@@ -226,7 +279,10 @@ export default function Home() {
                   {gbp(last.total)}
                 </Text>
               </View>
-              <Text numberOfLines={2} style={{ fontFamily: F.r, fontSize: 13, color: C.mute }}>
+              <Text
+                numberOfLines={2}
+                style={{ fontFamily: F.r, fontSize: 13, color: C.mute }}
+              >
                 {last.lines
                   .map((l) => {
                     const p = getProduct(l.id);
@@ -249,7 +305,9 @@ export default function Home() {
                   justifyContent: "center",
                 }}
               >
-                <Text style={{ fontFamily: F.m, fontSize: 15, color: C.ink }}>Reorder</Text>
+                <Text style={{ fontFamily: F.m, fontSize: 15, color: C.ink }}>
+                  Reorder
+                </Text>
               </Pressable>
             </View>
           </Rise>

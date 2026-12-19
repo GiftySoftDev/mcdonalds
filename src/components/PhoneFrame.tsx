@@ -13,10 +13,13 @@ const SCREEN = { width: 430, height: 852 };
 /** Safe-area insets that the frame's status bar and home indicator take up */
 const INSETS = { top: 59, bottom: 20, left: 0, right: 0 };
 const BEZEL = 14;
-const OUTER = { width: SCREEN.width + BEZEL * 2, height: SCREEN.height + BEZEL * 2 };
+const OUTER = {
+  width: SCREEN.width + BEZEL * 2,
+  height: SCREEN.height + BEZEL * 2,
+};
 const PAGE_BG = "#262626";
 /** Below these browser sizes (real phones, small windows) the app fills the page without a frame */
-const MIN_W = 768;
+const MIN_W = 500;
 const MIN_H = 560;
 
 const ViewportContext = createContext<{ width: number; height: number } | null>(null);
@@ -50,7 +53,14 @@ const Clock = () => {
     return () => clearInterval(id);
   }, []);
   return (
-    <Text style={{ fontFamily: F.s, fontSize: 17, color: "#000", letterSpacing: -0.2 }}>
+    <Text
+      style={{
+        fontFamily: F.s,
+        fontSize: 17,
+        color: "#000",
+        letterSpacing: -0.2,
+      }}
+    >
       {t}
     </Text>
   );
@@ -221,7 +231,13 @@ export const PhoneFrame = ({ children }: { children: ReactNode }) => {
     (win.width - 32) / OUTER.width,
   );
   return (
-    <View style={{ height: win.height, backgroundColor: PAGE_BG, overflow: "hidden" }}>
+    <View
+      style={{
+        height: win.height,
+        backgroundColor: PAGE_BG,
+        overflow: "hidden",
+      }}
+    >
       <View
         style={{
           position: "absolute",

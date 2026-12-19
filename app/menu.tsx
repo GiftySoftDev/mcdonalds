@@ -41,7 +41,11 @@ const CategoryPills = ({
         }}
       >
         <Text
-          style={{ fontFamily: value === c.id ? F.s : F.r, fontSize: 14, color: C.ink }}
+          style={{
+            fontFamily: value === c.id ? F.s : F.r,
+            fontSize: 14,
+            color: C.ink,
+          }}
         >
           {c.label}
         </Text>
@@ -113,18 +117,35 @@ export default function Menu() {
         onOpen={(p) => router.push(`/product/${p.id}`)}
       />
       <AddButton
-        style={{ position: "absolute", right: 30, bottom: Math.max(bottom, 16) + 10 }}
+        style={{
+          position: "absolute",
+          right: 30,
+          bottom: Math.max(bottom, 16) + 10,
+        }}
         qty={qty}
         onPress={() => {
           add(line);
           const r = frontRect.current;
-          if (r) fly({ image: current.image, meta: current.meta, ...r, fromScale: 1 });
+          if (r)
+            fly({
+              image: current.image,
+              meta: current.meta,
+              ...r,
+              fromScale: 1,
+            });
         }}
         onMinus={() => {
           if (qty > 1) setQty(key, qty - 1);
           else remove(key);
           const r = frontRect.current;
-          if (r) fly({ image: current.image, meta: current.meta, ...r, fromScale: 1, reverse: true });
+          if (r)
+            fly({
+              image: current.image,
+              meta: current.meta,
+              ...r,
+              fromScale: 1,
+              reverse: true,
+            });
         }}
       />
       {layer}

@@ -92,7 +92,9 @@ export const BottomNav = ({ active }: { active: TabId }) => {
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontFamily: F.s, fontSize: 9, color: C.ink }}>{unread}</Text>
+                  <Text style={{ fontFamily: F.s, fontSize: 9, color: C.ink }}>
+                    {unread}
+                  </Text>
                 </View>
               )}
             </View>
