@@ -172,7 +172,7 @@ export const Header = ({
   return (
     <View
       style={{
-        paddingTop: Math.max(top, 20) + 14,
+        paddingTop: Math.max(top, 20),
         paddingHorizontal: 21,
         flexDirection: "row",
         alignItems: "center",

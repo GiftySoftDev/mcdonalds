@@ -53,7 +53,10 @@ export const ProductStack = ({
   onFrontRect?: (r: FrontRect) => void;
 }) => {
   const { width } = useViewport();
-  const u = Math.min(width, 500) / 430; // 1 unit = 1px in the 430px-wide layout
+  const baseU = Math.min(width, 500) / 430;
+
+  // Only shrink products on screens narrower than 360px
+  const u = width <= 330 ? baseU * 0.7 : width <= 390 ? baseU * 0.94 : baseU;
   const n = items.length;
   const wrap = (v: number) => ((v % n) + n) % n;
   const [h, setH] = useState(0);
@@ -189,8 +192,8 @@ export const ProductStack = ({
         const { y, height } = e.nativeEvent.layout;
         setH(height);
         onFrontRect?.({
-          cx: 177 * u,
-          cy: y + (height - baseline - boxH) + boxH / 2,
+          cx: width / 2,
+          cy: y + (height - baseline - boxH + 45 * u) + boxH / 2,
           w: boxW,
           h: boxH,
         });
@@ -237,8 +240,8 @@ export const ProductStack = ({
               key={p.id}
               style={{
                 position: "absolute",
-                left: 177 * u - boxW / 2,
-                top: h - baseline - boxH,
+                left: (width - boxW) / 2,
+                top: h - baseline - boxH + 45 * u,
                 width: boxW,
                 height: boxH,
                 zIndex,
